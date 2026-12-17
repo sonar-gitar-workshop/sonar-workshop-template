@@ -21,6 +21,24 @@ def test_create_order(client):
     assert response.json["total_cents"] == 5000
 
 
+def test_client_price_mismatch_returns_authoritative_price(client):
+    response = client.post(
+        "/orders",
+        json={
+            "items": [
+                {"sku": "WIDGET-A", "quantity": 1, "unit_price_cents": 100}
+            ]
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.json == {
+        "error": "Price changed",
+        "sku": "WIDGET-A",
+        "unit_price_cents": 2500,
+    }
+
+
 def test_get_order(client):
     created = client.post(
         "/orders", json={"items": [{"sku": "DESK-LAMP", "quantity": 1}]}
